@@ -15,7 +15,8 @@ help: ## Outputs this help screen
 ## —— Vagrant Handling ——————————————————————————————————————————————————————————————
 
 up: ## Starts the Vagrant VMs and provisions them
-	@$(VAGRANT) up
+	@$(VAGRANT) up $(LOGIN)S
+	@$(VAGRANT) up $(LOGIN)SW
 
 down: ## Stops the Vagrant VMs
 	@$(VAGRANT) halt
@@ -28,6 +29,7 @@ suspend: ## Suspends the Vagrant VMs
 
 destroy: ## Destroys the Vagrant VMs
 	@$(VAGRANT) destroy -f
+	@rm -f .vagrant/shared/k3s-token
 
 validate: ## Validates the Vagrantfile
 	@$(VAGRANT) validate
