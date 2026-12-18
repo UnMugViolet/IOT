@@ -13,5 +13,6 @@ echo 'export PATH=$PATH:/sbin' > /etc/profile.d/sbin.sh
 token_file=/var/lib/rancher/k3s/server/node-token
 shared_token=/shared/k3s-token
 
+# Publish token to shared directory
 install -m 600 "$token_file" "${shared_token}.tmp"
 mv "${shared_token}.tmp" "$shared_token"
