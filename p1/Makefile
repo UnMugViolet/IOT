@@ -45,7 +45,7 @@ status-vm: ## Displays the status of the Vagrant VMs
 server: ## Connects to the K3s server VM
 	@$(VAGRANT) ssh $(LOGIN)S
 
-worker: ## Connnects to the K3s worker VM
+worker: ## Connects to the K3s worker VM
 	@$(VAGRANT) ssh $(LOGIN)SW
 	
 status: ## Displays the status of the K3s cluster
