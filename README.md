@@ -26,23 +26,99 @@ scripts and manifests are not present yet.
 
 ## Installation (Ubuntu Host)
 
+## Installation (Linux Host)
+
 ### 1. Install libvirt/KVM (x86_64 host with hardware virtualization)
 
 ```bash
-sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-dev nfs-kernel-server make build-essential
-sudo usermod -aG kvm,libvirt $USER   # then log out and back in
+sudo apt update && sudo apt install -y \
+  qemu-kvm \
+  libvirt-daemon-system \
+  libvirt-dev \
+  libvirt-clients \
+  nfs-kernel-server \
+  make \
+  build-essential \
+  curl \
+  gpg \ 
+  vim \
+  openssh-server \
+  git
+
+sudo usermod -aG kvm,libvirt $USER
+```
+
+Log out and back in to apply group membership changes.
+
+Verify Valgrind installation:
+
+```bash
+valgrind --version
 ```
 
 ### 2. Install Vagrant
 
-Install Vagrant from the official HashiCorp repository:
+Install Vagrant from the official HashiCorp repository.
+
+**Download and install the HashiCorp GPG key:**
 
 ```bash
-curl -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
-sudo apt update && sudo apt install -y vagrant
+wget -O- https://apt.releases.hashicorp.com/gpg | \
+  sudo gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+```
+
+**Add the HashiCorp repository:**
+
+```bash
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo "$VERSION_CODENAME") main" | \
+  sudo tee /etc/apt/sources.list.d/hashicorp.list
+```
+
+**Install Vagrant:**
+
+```bash
+sudo apt update
+sudo apt install -y vagrant
+```
+
+**Install the Libvirt provider:**
+
+```bash
 vagrant plugin install vagrant-libvirt
-echo 'export VAGRANT_DEFAULT_PROVIDER=libvirt' >> ~/.zshrc
+```
+
+**Set Libvirt as the default provider:**
+
+```bash
+echo 'export VAGRANT_DEFAULT_PROVIDER=libvirt' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### 3. Verify the installation
+
+```bash
+# Check KVM/libvirt
+virsh list --all
+
+# Check Vagrant
+vagrant --version
+
+# Check Vagrant plugins
+vagrant plugin list
+
+```
+
+
+### 3. Edit config file into your ssh
+
+```bash
+echo "
+
+Host iot
+	Hostname localhost
+	User 	 pjaguin
+	Port	 1312
+" >> ~/.ssh/config
 ```
 
 ### 3. Verify Installation
