@@ -1,34 +1,112 @@
 # IoT (Inception of Things)
 
+> [P1 guide](p1/README.md) · [P2 guide](p2/README.md) · [P3 guide](p3/README.md)
+
 ## Description
 
 This is a 42 School System Administration and DevOps project introducing
 Kubernetes through **K3s**, **K3d**, **Vagrant**, and **Argo CD**. The mandatory
 subject is divided into three parts:
 
-* **Part 1 (`p1`):** A two-node K3s cluster provisioned with Vagrant and libvirt/KVM (**one server node** and **one worker node**).
-* **Part 2 (`p2`):** A single-node K3s server running three web applications routed by host headers via Ingress.
-* **Part 3 (`p3`):** The target is a local Kubernetes cluster using K3d with continuous deployment managed by Argo CD and GitHub; implementation is not yet present in this checkout.
+| Part | Technology | What it demonstrates | Guide |
+|---|---|---|---|
+| **P1** | K3s + Vagrant + libvirt | Two-node Kubernetes cluster: one server and one worker | [Open P1 guide](p1/README.md) |
+| **P2** | K3s + Traefik + Ingress | One server hosting three applications selected by HTTP host | [Open P2 guide](p2/README.md) |
+| **P3** | K3d + Docker + Argo CD | GitOps deployment and image updates from GitHub | [Open P3 guide](p3/README.md) |
+
+P1 and P2 are implemented in this checkout. P3 is documented as planned work,
+but its cluster setup and application manifests are not implemented yet.
+
+## Architecture
+
+**⚠️ We tried creating 4 different VMS to do nested virtualization using VirtualBox, it does not work**
+
+The project is designed to run from a physical or virtual Linux host. A Debian
+virtual machine provides the consistent environment for libvirt, Vagrant, and
+Docker. P1 and P2 then create Vagrant-managed virtual machines; P3 runs its
+K3d cluster directly inside Docker containers in that Debian environment.
+
+
+```mermaid
+flowchart LR
+    H["Linux host"]
+    D["Debian VM<br/>ssh <login>@<debian-vm-ip>"]
+    LV["libvirt / KVM"]
+    VG["Vagrant"]
+    P1S["P1 server<br/>csolariS<br/>192.168.56.110"]
+    P1W["P1 worker<br/>csolariSW<br/>192.168.56.111"]
+    P2S["P2 server<br/>csolariS<br/>192.168.56.110"]
+    DK["Docker"]
+    K3D["P3 K3d cluster"]
+    AR["Argo CD"]
+    DEV["dev namespace"]
+    GH["Public GitHub repository"]
+
+    H -->|"libvirt VM"| D
+    D --> LV
+    D --> DK
+    LV --> VG
+    VG --> P1S
+    VG --> P1W
+    VG --> P2S
+    P1S <-->|"K3s API :6443"| P1W
+    DK --> K3D
+    K3D --> AR
+    AR -->|"sync manifests"| DEV
+    GH -->|"watch / pull"| AR
+```
+
+The `p1`, `p2`, and `p3` directories are at the repository root, as required by
+the subject:
+
+- [`p1/`](p1/) contains the two-node Vagrant/K3s cluster;
+- [`p2/`](p2/) contains the single-node application and Ingress setup;
+- [`p3/`](p3/) contains the P3 requirements and planned procedure.
 
 ## Detailed guides
 
-Each part's README contains its procedure, Kubernetes concepts, and useful
-commands:
+- [P1 — K3s and Vagrant](p1/README.md): cluster nodes, shared token, scripts,
+  K3s verification, and troubleshooting.
+- [P2 — K3s and three applications](p2/README.md): deployments, Services,
+  Traefik routing, host headers, and application verification.
+- [P3 — K3d and Argo CD](p3/README.md): K3d cluster, GitOps workflow,
+  namespaces, rollout to `v2`, and implementation checklist.
 
-- [P1 — K3s and Vagrant](p1/README.md)
-- [P2 — K3s and three applications](p2/README.md)
-- [P3 — K3d and Argo CD](p3/README.md)
+## Debian libvirt environment
 
-The `p1`, `p2`, and `p3` directories are at the repository root, as required by
-the subject. P1 and P2 contain their configurations and scripts. P3 still needs
-to be completed: its README describes the expected steps, but its deployment
-scripts and manifests are not present yet.
+The VM-based setup uses libvirt/KVM for the Debian environment and the
+`vagrant-libvirt` provider for the Vagrant machines. VirtualBox was not used
+because nested virtualization in the test environment was unstable.
 
-## Installation (Ubuntu Host)
+## Usage on the Linux host
 
-## Installation (Linux Host)
+Check exact VM name / state
+```bash
+virsh list --all
+```
 
-### 1. Install libvirt/KVM (x86_64 host with hardware virtualization)
+Start the debian VM
+```bash
+virsh start <vm-name>
+```
+
+Stop vm
+```bash
+virsh stop <vm-name>
+```
+
+**Get Debian VM network information and connect by SSH**
+```bash
+virsh domifaddr debian13-iot
+```
+
+```bash
+ssh <login>@<debian-vm-ip>
+```
+
+## Usage inside the Debian VM
+
+### 1. Install libvirt/KVM and required dependencies
 
 ```bash
 sudo apt update && sudo apt install -y \
@@ -36,43 +114,34 @@ sudo apt update && sudo apt install -y \
   libvirt-daemon-system \
   libvirt-dev \
   libvirt-clients \
+  qemu-system-x86 \
   nfs-kernel-server \
+  qemu-utils \
+  dnsmasq-base \
+  cpu-checker \
+  rsync \
+  ebtables \
   make \
   build-essential \
   curl \
-  gpg \ 
-  vim \
-  openssh-server \
-  git
+  gpg \
+  git \
+  vim
 
 sudo usermod -aG kvm,libvirt $USER
 ```
 
-Log out and back in to apply group membership changes.
+Reboot the machine to apply group membership changes.
+If the user is not yet in the `sudo` group, add it first:
 
-Verify Valgrind installation:
-
-```bash
-valgrind --version
+```bash 
+su
+sudo usermod -aG sudo <username>
 ```
 
 ### 2. Install Vagrant
 
 Install Vagrant from the official HashiCorp repository.
-
-**Download and install the HashiCorp GPG key:**
-
-```bash
-wget -O- https://apt.releases.hashicorp.com/gpg | \
-  sudo gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-```
-
-**Add the HashiCorp repository:**
-
-```bash
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo "$VERSION_CODENAME") main" | \
-  sudo tee /etc/apt/sources.list.d/hashicorp.list
-```
 
 **Install Vagrant:**
 
@@ -94,7 +163,7 @@ echo 'export VAGRANT_DEFAULT_PROVIDER=libvirt' >> ~/.bashrc
 source ~/.bashrc
 ```
 
-### 3. Verify the installation
+### 3. Verify Installation
 
 ```bash
 # Check KVM/libvirt
@@ -105,57 +174,16 @@ vagrant --version
 
 # Check Vagrant plugins
 vagrant plugin list
-
 ```
 
-
-### 3. Edit config file into your ssh
+### Add the app.com to the hosts file
 
 ```bash
-echo "
-
-Host iot
-	Hostname localhost
-	User 	 pjaguin
-	Port	 1312
-" >> ~/.ssh/config
+sudo vim /etc/hosts
 ```
-
-### 3. Verify Installation
-
+Paste this:
 ```bash
-vagrant --version
-vagrant plugin list
-virsh --connect qemu:///system list --all
+192.168.56.110  app1.com
+192.168.56.110  app2.com
+192.168.56.110  app3.com
 ```
-
-## Usage
-
-### Part 1: K3s and Vagrant
-Launches two VMs (`<login>S` as K3s controller and `<login>SW` as K3s agent):
-
-```bash
-cd p1
-vagrant up
-vagrant ssh <login>S
-# Inside the VM:
-kubectl get nodes -o wide
-```
-
-### Part 2: K3s and Three Simple Applications
-Launches one server VM (`<login>S` at `192.168.56.110`) serving three applications (`app1.com`, `app2.com` with 3 replicas, and `app3` as default):
-
-```bash
-cd p2
-vagrant up
-# Test routing from host:
-curl -H "Host: app1.com" 192.168.56.110
-curl -H "Host: app2.com" 192.168.56.110
-curl 192.168.56.110
-```
-
-### Part 3: K3d and Argo CD
-The intended setup uses K3d without Vagrant, with `argocd` and `dev` namespaces
-and an application continuously synchronized from GitHub. The implementation is
-not yet present; see the [P3 guide](p3/README.md) for the requirements and
-planned verification commands.

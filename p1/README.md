@@ -1,5 +1,7 @@
 # P1 — K3s and Vagrant
 
+[← Project README](../README.md) · [P1](./) · [P2 guide](../p2/README.md) · [P3 guide](../p3/README.md)
+
 ## Goal
 
 This part sets up a lightweight Kubernetes cluster with **K3s**, split across
@@ -23,8 +25,8 @@ Both VMs use Debian (`debian/trixie64`) and the **libvirt** Vagrant provider.
 - **SSH** opens a remote shell. Vagrant manages the SSH key automatically, so
   `vagrant ssh <vm-name>` does not ask for a password.
 - The worker needs the server address and the **K3s token** to join the
-  cluster. The server script places the token in the shared `/shared` folder;
-  the worker script reads it during installation.
+  cluster. The server publishes the generated token on port `8081` in the
+  private network, and the worker waits for it before starting K3s.
 - `192.168.56.110` and `192.168.56.111` are fixed private IP addresses. They
   are reachable from the host if its network/provider supports them.
 
@@ -40,7 +42,9 @@ Install and verify:
 The provider specified in `p1/Vagrantfile` is `libvirt`. Run the following
 commands in a host terminal from the `p1` directory.
 
-> **Resources:** the current `Vagrantfile` assigns 1 CPU and 512 MB per VM. School machines have limited resources, we worked with bigger ressources on our personnals computers.
+> **Resources:** adjust `MEMORY` and `CPUS` in `Vagrantfile` to match the host.
+> On limited 42 machines, 1 CPU and 512 MB per VM is a sensible starting
+> point; personal machines may allocate more if available.
 
 ## Start the cluster
 

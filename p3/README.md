@@ -1,5 +1,7 @@
 # P3 — K3d and Argo CD
 
+[← Project README](../README.md) · [P1 guide](../p1/README.md) · [P2 guide](../p2/README.md) · [P3](./)
+
 ## Subject goal
 
 This part should create a local Kubernetes cluster with **K3d**, without

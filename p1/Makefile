@@ -1,4 +1,3 @@
-
 RESET = \033[0m
 WHITE = \033[1;37m
 BOLD = \033[1m

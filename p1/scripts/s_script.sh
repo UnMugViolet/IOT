@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 
-# Update and install curl
-apt-get update -qq&& apt-get install -qqy curl net-tools
+# Update and install required packages
+apt-get update -qq
+apt-get install -qqy curl net-tools python3
 
 curl -sfL https://get.k3s.io | sh -
 
@@ -10,7 +11,12 @@ curl -sfL https://get.k3s.io | sh -
 echo 'export PATH=$PATH:/sbin' > /etc/profile.d/sbin.sh
 
 token_file=/var/lib/rancher/k3s/server/node-token
-shared_token=/shared/k3s-token
+token_dir=/srv/k3s-token
 
-install -m 600 "$token_file" "${shared_token}.tmp"
-mv "${shared_token}.tmp" "$shared_token"
+mkdir -p "$token_dir"
+install -m 600 "$token_file" "$token_dir/node-token"
+
+# Let workers retrieve the token even while Vagrant provisions both machines.
+nohup python3 -m http.server 8081 \
+  --bind 192.168.56.110 \
+  --directory "$token_dir" >/var/log/k3s-token-server.log 2>&1 &
