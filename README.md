@@ -92,7 +92,7 @@ virsh start <vm-name>
 
 Stop vm
 ```bash
-virsh stop <vm-name>
+virsh shutdown <vm-name>
 ```
 
 **Get Debian VM network information and connect by SSH**

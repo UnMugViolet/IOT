@@ -15,8 +15,7 @@ help: ## Outputs this help screen
 ## —— Vagrant Handling ——————————————————————————————————————————————————————————————
 
 up: ## Starts the Vagrant VMs and provisions them
-	@$(VAGRANT) up $(LOGIN)S
-	@$(VAGRANT) up $(LOGIN)SW
+	@$(VAGRANT) up
 
 down: ## Stops the Vagrant VMs
 	@$(VAGRANT) halt
