@@ -5,7 +5,7 @@ SERVER_NODE_IP = "192.168.56.110"
 MEMORY = "512" # (For 42 computers use only 512)
 CPUS = "1"      # (For 42 computers use only 1)
 
-OS = "debian/bookworm64"
+OS = "debian/trixie64"
 
 Vagrant.configure("2") do |config|
   config.vm.box = OS
