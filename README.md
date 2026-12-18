@@ -134,7 +134,7 @@ sudo usermod -aG kvm,libvirt $USER
 Reboot the machine to apply group membership changes.
 If the user is not yet in the `sudo` group, add it first:
 
-```bash 
+```bash
 su
 sudo usermod -aG sudo <username>
 ```

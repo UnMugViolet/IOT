@@ -89,6 +89,7 @@ Run these commands from `p1` on the host:
 | `make restart` | Restart the VMs |
 | `make status-vm` | Show Vagrant status |
 | `make server` | Open a shell on `csolariS` |
+| `make worker` | Open a shell on `csolariSW` |
 | `make status` | Show Kubernetes nodes and pods |
 | `make destroy` | Delete the VMs and their Vagrant disks |
 | `make re` | Destroy and recreate the VMs |
