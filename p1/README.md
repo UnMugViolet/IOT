@@ -25,8 +25,8 @@ Both VMs use Debian (`debian/trixie64`) and the **libvirt** Vagrant provider.
 - **SSH** opens a remote shell. Vagrant manages the SSH key automatically, so
   `vagrant ssh <vm-name>` does not ask for a password.
 - The worker needs the server address and the **K3s token** to join the
-  cluster. The server publishes the generated token on port `8081` in the
-  private network, and the worker waits for it before starting K3s.
+  cluster. The server writes its generated token to `/shared/k3s-token`; both
+  VMs mount the same NFS-backed host folder at `/shared`.
 - `192.168.56.110` and `192.168.56.111` are fixed private IP addresses. They
   are reachable from the host if its network/provider supports them.
 
@@ -52,13 +52,14 @@ commands in a host terminal from the `p1` directory.
 cd p1
 make help             # List available targets
 make validate         # Check Vagrantfile syntax
-make up               # Create and provision both VMs
+make up               # Create the server, then the worker
 make status-vm        # Show Vagrant VM status
 make status           # Show Kubernetes nodes and pods
 ```
 
 The first startup may take several minutes: Vagrant downloads the Debian box,
-then the scripts install K3s.
+then provisions the server before the worker so the server can publish its
+token in the shared folder.
 
 Connect to each VM:
 
