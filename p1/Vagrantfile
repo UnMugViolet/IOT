@@ -1,11 +1,10 @@
 SERVER_NODE_NAME = "csolariS"
-SERVER_NODE_IP = "192.168.56.110"
-
+SERVER_NODE_IP   = "192.168.56.110"
 WORKER_NODE_NAME = "csolariSW"
-WORKER_NODE_IP = "192.168.56.111"
+WORKER_NODE_IP   = "192.168.56.111"
 
-MEMORY = 1024 # For 42 computers use only 512
-CPUS = 1      # For 42 computers use only 1
+MEMORY = 1024   # 512 on 42 computers
+CPUS   = 1
 
 
 OS = "debian/trixie64"
@@ -13,13 +12,17 @@ OS = "debian/trixie64"
 Vagrant.configure("2") do |config|
   config.vm.box = OS
   config.vm.box_check_update = false
+  config.vm.boot_timeout = 600
+
   config.vm.synced_folder ".", "/vagrant", disabled: true
-  config.vm.synced_folder ".vagrant/shared", "/shared", create: true, type: "nfs"
+  config.vm.synced_folder ".vagrant/shared", "/shared",
+    type: "rsync", create: true, rsync__auto: false
 
   config.vm.provider "libvirt" do |lv|
     lv.memory = MEMORY
     lv.cpus = CPUS
   end
+
   # K3s Server
   config.vm.define SERVER_NODE_NAME, primary: true do |server|
     server.vm.hostname = SERVER_NODE_NAME
