@@ -46,7 +46,10 @@ status-vm: ## Displays the status of the Vagrant VMs
 server: ## Connects to the K3s server VM
 	@$(VAGRANT) ssh $(LOGIN)S
 
+worker: ## Connnects to the K3s worker VM
+	@$(VAGRANT) ssh $(LOGIN)SW
+	
 status: ## Displays the status of the K3s cluster
 	@$(VAGRANT) ssh $(LOGIN)S -c "sudo kubectl get nodes && sudo kubectl get pods --all-namespaces"
 
-.PHONY: help up down restart re suspend destroy status-vm server status
+.PHONY: help up down restart re suspend destroy status-vm server worker status
