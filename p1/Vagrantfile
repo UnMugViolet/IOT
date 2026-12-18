@@ -4,14 +4,15 @@ SERVER_NODE_IP = "192.168.56.110"
 WORKER_NODE_NAME = "csolariSW"
 WORKER_NODE_IP = "192.168.56.111"
 
-MEMORY = "1024" # (For 42 computers use only 512)
-CPUS = "2"      # (For 42 computers use only 1)
+MEMORY = 1024 # For 42 computers use only 512
+CPUS = 2      # For 42 computers use only 1
 
 OS = "debian/bookworm64"
 
 Vagrant.configure("2") do |config|
   config.vm.box = OS
   config.vm.box_check_update = false
+
   config.vm.synced_folder ".", "/vagrant", disabled: true
   config.vm.synced_folder ".vagrant/shared", "/shared", create: true
 
@@ -20,10 +21,13 @@ Vagrant.configure("2") do |config|
     vb.cpus = CPUS
   end
 
+  # K3s Server
   config.vm.define SERVER_NODE_NAME, primary: true do |server|
     server.vm.hostname = SERVER_NODE_NAME
-    server.vm.network "private_network", ip: SERVER_NODE_IP, bridge: "eth1"
-    server.vm.provider("libvirt") { |vb| vb.name = SERVER_NODE_NAME }
+
+    server.vm.network "private_network",
+      ip: SERVER_NODE_IP,
+      bridge: "eth1"
 
     server.vm.provision "shell",
       path: "scripts/s_script.sh",
@@ -33,10 +37,13 @@ Vagrant.configure("2") do |config|
       }
   end
 
+  # K3s Worker
   config.vm.define WORKER_NODE_NAME do |worker|
     worker.vm.hostname = WORKER_NODE_NAME
-    worker.vm.network "private_network", ip: WORKER_NODE_IP, bridge: "eth1"
-    worker.vm.provider("libvirt") { |vb| vb.name = WORKER_NODE_NAME }
+
+    worker.vm.network "private_network",
+      ip: WORKER_NODE_IP,
+      bridge: "eth1"
 
     worker.vm.provision "shell",
       path: "scripts/sw_script.sh",
