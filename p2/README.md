@@ -1,5 +1,7 @@
 # P2 — K3s and three web applications
 
+[← Project README](../README.md) · [P1 guide](../p1/README.md) · [P2](./) · [P3 guide](../p3/README.md)
+
 ## Goal
 
 This part starts a K3s server VM at `192.168.56.110` and deploys three web
