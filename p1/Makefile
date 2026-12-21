@@ -15,7 +15,7 @@ help: ## Outputs this help screen
 ## —— Vagrant Handling ——————————————————————————————————————————————————————————————
 
 up: ## Starts the Vagrant VMs and provisions them
-	@$(VAGRANT) up
+	@$(VAGRANT) up --no-parallel
 
 down: ## Stops the Vagrant VMs
 	@$(VAGRANT) halt
