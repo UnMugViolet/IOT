@@ -38,9 +38,13 @@ The manifests use the `paulbouwer/hello-kubernetes:1.11` image and the
 
 ## Requirements
 
+**⚠️ Subject stands we only need 1024Mb (MAX) of RAM and 1 CPU Core. We doubled that, k3s use more ressources that it used to back in the days when the subject was written**
+
+
 On the host, install Vagrant, `make`, libvirt/KVM, and the `vagrant-libvirt`
 plugin. The `Vagrantfile` configures a Debian VM with a private network
 interface at `192.168.56.110`. Run the commands from a host terminal.
+
 
 ## Start and verify
 
@@ -58,30 +62,30 @@ then applies the manifests in `confs/`.
 Test all three routes from the host:
 
 ```bash
-curl -H 'Host: app1.com' http://192.168.56.110/
-curl -H 'Host: app2.com' http://192.168.56.110/
-curl http://192.168.56.110/
+make websites
 ```
 
-The first request should reach app1, the second app2, and the last app3 through
-the default rule. To use the host names in a browser, edit the `hosts` file on
+The first request should reach app1, the second app2, and the last app3 using w3m a web browser in CLI.
+To use the host names in a browser, edit the `hosts` file on
 the **host/client machine**:
 
 ```bash
 sudo vim /etc/hosts
 ```
 
-Add this line, then save and exit Vim (`Esc`, type `:wq`, then press `Enter`):
+Add this line, then save and exit Vim:
 
 ```text
-192.168.56.110 app1.com app2.com app3.com
+192.168.56.110  app1.com app2.com app3.com
 ```
 
-Now open `http://app1.com/`, `http://app2.com/`, or `http://app3.com/`. The
-`hosts` entry maps the names to the IP, so the browser sends the corresponding
-HTTP `Host` header. The Ingress has explicit rules for `app1.com` and
-`app2.com`; `app3.com` reaches app3 through the default rule for other host
-names.
+You can also inspect every single one of the services using that make command: 
+
+```bash
+make website WEBSITE=app2.com
+```
+
+You will get the resul of the `curl request` to the website you used as `parameter`.
 
 ## Inspect Kubernetes
 

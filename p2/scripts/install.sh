@@ -9,6 +9,9 @@ if [ -z "${SERVER_NODE_NAME:-}" ] || [ -z "${SERVER_NODE_IP:-}" ]; then
     exit 1
 fi
 
+# Add /sbin to PATH for all users
+echo 'export PATH=$PATH:/sbin' > /etc/profile.d/sbin.sh
+
 export INSTALL_K3S_EXEC="server --write-kubeconfig-mode 644 --tls-san ${SERVER_NODE_NAME} --advertise-address=${SERVER_NODE_IP} --node-ip=${SERVER_NODE_IP} --bind-address=${SERVER_NODE_IP}"
 
 # Install k3s

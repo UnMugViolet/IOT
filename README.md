@@ -126,7 +126,9 @@ sudo apt update && sudo apt install -y \
   curl \
   gpg \
   git \
-  vim
+  vim \
+  w3m \
+  w3m-img
 
 sudo usermod -aG kvm,libvirt $USER
 ```
@@ -176,14 +178,3 @@ vagrant --version
 vagrant plugin list
 ```
 
-### Add the app.com to the hosts file
-
-```bash
-sudo vim /etc/hosts
-```
-Paste this:
-```bash
-192.168.56.110  app1.com
-192.168.56.110  app2.com
-192.168.56.110  app3.com
-```

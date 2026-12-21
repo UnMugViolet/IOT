@@ -11,7 +11,7 @@ curl -sfL https://get.k3s.io | \
   INSTALL_K3S_EXEC="--node-ip=${SERVER_NODE_IP} --flannel-iface=eth1" \
   sh -
 
-# Add /sbin to PATH for root user otherwise `ifconfig eth1` will not work
+# Add /sbin to PATH for all users otherwise `ifconfig eth1` will not work
 echo 'export PATH=$PATH:/sbin' > /etc/profile.d/sbin.sh
 
 cp /var/lib/rancher/k3s/server/node-token /shared/k3s-token
