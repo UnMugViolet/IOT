@@ -1,4 +1,3 @@
-
 RESET = \033[0m
 WHITE = \033[1;37m
 BOLD = \033[1m
@@ -6,40 +5,32 @@ GREEN = \033[0;92m
 YELLOW = \033[0;93m
 CYAN = \033[0;96m
 
-LOGIN = pjaguin
-
+CLUSTER_NAME ?= iot
+ARGOCD_PORT ?= 8080
+export CLUSTER_NAME ARGOCD_PORT
 
 help: ## Outputs this help screen
-	@grep -E '(^[a-zA-Z0-9_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s$(CLR_RESET) %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
+	@grep -E '(^[a-zA-Z0-9_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s$(RESET) %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 
-## —— Vagrant Handling ——————————————————————————————————————————————————————————————
+### —— Start the services ——————————————————————————————————————————————————————————————
 
-up: ## Starts the Vagrant VMs and provisions them
-	@vagrant up
+install: ## Install all the dependencies
+	sudo ./scripts/install.sh
+	@if [ ! -f "$$HOME/.bashrc" ] || ! grep -Fqx 'export CLUSTER_NAME="$${CLUSTER_NAME:-$(CLUSTER_NAME)}"' "$$HOME/.bashrc"; then printf '%s\n' 'export CLUSTER_NAME="$${CLUSTER_NAME:-$(CLUSTER_NAME)}"' >> "$$HOME/.bashrc"; fi
+	@if [ ! -f "$$HOME/.bashrc" ] || ! grep -Fqx 'export ARGOCD_PORT="$${ARGOCD_PORT:-$(ARGOCD_PORT)}"' "$$HOME/.bashrc"; then printf '%s\n' 'export ARGOCD_PORT="$${ARGOCD_PORT:-$(ARGOCD_PORT)}"' >> "$$HOME/.bashrc"; fi
 
-down: ## Stops the Vagrant VMs
-	@vagrant halt
+up: ## Starts the setup
+	@./scripts/setup.sh 
 
-restart: ## Restarts the Vagrant VMs
-	@vagrant reload
+### —— Stop —————————————————————————————————————————————————————————————————————————————
 
-suspend: ## Suspends the Vagrant VMs
-	@vagrant suspend
+down: ## Stops the setup
+	@./scripts/clean.sh
 
-destroy: ## Destroys the Vagrant VMs
-	@vagrant destroy -f
+re: ## Rebuilds the setup
+	@$(MAKE) down && $(MAKE) up
 
-## —— Vagrant Dev Utilities —————————————————————————————————————————————————————————————
+### — Test ——————————————————————————————————————————————————————————————————————————————
 
-status-vm: ## Displays the status of the Vagrant VMs
-	@vagrant status
-
-## —— K3s Cluster Handling ——————————————————————————————————————————————————————————————
-
-server: ## Connects to the K3s server VM
-	@vagrant ssh $(LOGIN)S
-
-status: ## Displays the status of the K3s cluster
-	@vagrant ssh $(LOGIN)S -c "sudo kubectl get nodes && sudo kubectl get pods --all-namespaces"
-
-.PHONY: help up down restart suspend destroy status-vm server status
+test: ## Tests the setup
+	@./scripts/test.sh

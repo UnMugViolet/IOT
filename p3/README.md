@@ -13,7 +13,7 @@ public GitHub repository. The cluster must contain at least:
 - a containerized application available in `v1` and `v2`.
 
 The expected result is a small **GitOps** workflow: the manifest is stored in
-Git, Argo CD watches the repository, and synchronizes the cluster with the
+Github repository, Argo CD watches the repository, and synchronizes the cluster with the
 declared state. Changing the image version in the repository should therefore
 update the running application.
 
@@ -45,10 +45,9 @@ They do not set up K3d or Argo CD. Do not treat `make up` as a P3 installation.
   application in the cluster.
 - A **tagged image** identifies a container version, for example
   `wil42/playground:v1` or `wil42/playground:v2`. The subject allows this
-  example application, which listens on port `8888`, or a public image of your
-  own with two visibly different versions.
+  example application, which listens on port `8888`.
 
-## Prerequisites to prepare
+## Prerequisites and Installation
 
 The demonstration machine will need:
 
@@ -59,40 +58,41 @@ The demonstration machine will need:
 - a script in `scripts/` that installs the required tools and creates/
   configures the environment for the demonstration.
 
-The versions to install and the exact method depend on the machine's
-distribution. Document them in the script and verify the tools with:
+We decided to package everything inside a single `init.sh` sheel script. 
+You can install all the dependencies the project needs by running the following make command : 
 
 ```bash
-docker --version
-k3d version
-kubectl version --client
-git --version
+make install
+```
+
+It will finally output all the versions of what is installed on the VM. 
+If everything went smoothly _(As we expected)_ you can then start the services using : 
+
+```bash
+make up
 ```
 
 ## Planned implementation steps
 
 1. **Install the tools.** Write the installation script required by the subject,
    then verify Docker, K3d, and `kubectl`.
-2. **Create the K3d cluster.** Choose and document its name, nodes, and how the
-   application will be exposed on the local machine.
+2. **Create the K3d cluster.** Choose and document its name, nodes, and expose the service on the host VM 
+   using `kubectl port-forward` command to use it on the VM IP address.
 3. **Create the namespaces.** Use `argocd` for Argo CD and `dev` for the
    application.
 4. **Install Argo CD.** Use the chosen manifests or installation procedure,
    wait for its pods to become ready, and configure UI access if needed for the
    demonstration.
-5. **Prepare the public GitHub repository.** Its name must include the login
-   required by the subject; it must also contain the application's Kubernetes
-   manifests.
-6. **Declare the Argo CD application.** Configure it with the public repository
-   URL and manifest path, target the `dev` namespace, and enable automatic
+5. **Prepare the public GitHub repository.** You can find the repository by following 
+   [this link](https://github.com/Capcapu/IoT_pjaguin_csolari)
+   it contains the application's Kubernetes manifests.
+6. **Declare the Argo CD application.** Configureg with the public repository
+   URL and manifest path, it targets the `dev` namespace, and enable automatic
    synchronization if that is the chosen mode.
 7. **Verify both versions.** Deploy `v1`, change the image reference in Git to
    `v2`, push the change, then verify synchronization and the application
    response.
 
-Do not put a password, GitHub token, or other secret in a public repository.
-Since the subject requires a public repository, prepare the manifests and
-application configuration accordingly.
 
 ## Cluster verification commands
 
@@ -115,20 +115,21 @@ kubectl describe deployment -n dev <deployment-name>
 kubectl logs -n dev deployment/<deployment-name>
 ```
 
-The Deployment name and the method for reaching port `8888` will depend on the
-manifests to be added. If the Service is configured for it, `kubectl
-port-forward` can be used for a local test; replace the placeholder with the
-actual Service name:
+`make up` waits for Argo CD to create the `playground` Service and for its
+Deployment to become ready, then forwards both services to the VM's network
+interfaces. Find the VM IP:
 
 ```bash
-kubectl port-forward -n dev service/<service-name> 8888:8888
+virsh domifaddr debian13-iot
 ```
 
-In another terminal, check the version returned by the application:
+Use the VM IP to check the application and open the Argo CD UI:
 
 ```bash
-curl http://localhost:8888/
+curl http://<vm-ip>:8888/
 ```
+
+Argo CD is at `https://<vm-ip>:8080` (the default certificate is self-signed).
 
 With the subject's example application, the response should indicate `v1`,
 then `v2` after the Git change and Argo CD synchronization.
@@ -149,21 +150,11 @@ then `v2` after the Git change and Argo CD synchronization.
    parallel, watch the pods roll out:
 
    ```bash
-   kubectl get pods -n dev -w
+   kubectl get pods -n argocd -w
    ```
 
 4. Repeat the HTTP test and confirm that the response indicates `v2`.
 
 The update time depends on Argo CD's configured polling interval. For manual
 synchronization, trigger a sync in the UI or CLI before checking the result.
-
-## To complete in the repository
-
-- [ ] `scripts/`: reproducible installation and setup script;
-- [ ] `confs/`: K3d cluster, namespaces, Argo CD installation/configuration, and
-  application resources;
-- [ ] cluster name, tool versions, and local exposure procedure;
-- [ ] public GitHub repository URL, branch, and manifest path;
-- [ ] evidence that both `v1` and `v2` respond correctly.
-
 
