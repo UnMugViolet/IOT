@@ -10,7 +10,7 @@ SERVER_NODE_IP   = "192.168.56.110"
 WORKER_NODE_NAME = "csolariSW"
 WORKER_NODE_IP   = "192.168.56.111"
 
-MEMORY = 1024   # For 42 computers use only 512
+MEMORY = 2048   # For 42 computers use only 512
 CPUS   = 1      # For 42 computers use only 1
 
 OS = "debian/trixie64"
