@@ -46,7 +46,5 @@ kubectl wait --for=create service/playground -n dev --timeout=300s
 kubectl rollout status deployment/playground -n dev --timeout=300s
 
 # Keep both services reachable on the host at the same time.
-kubectl port-forward --address 0.0.0.0 svc/argocd-server -n argocd "$ARGOCD_PORT:443"
-
-echo "Argo CD: https://localhost:$ARGOCD_PORT"
-echo "Playground: http://localhost:8888"
+kubectl port-forward --address 0.0.0.0 svc/argocd-server -n argocd "$ARGOCD_PORT:443" &
+kubectl port-forward --address 0.0.0.0 svc/playground -n dev 8888:8888
