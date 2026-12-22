@@ -46,5 +46,13 @@ kubectl wait --for=create service/playground -n dev --timeout=300s
 kubectl rollout status deployment/playground -n dev --timeout=300s
 
 # Keep both services reachable on the host at the same time.
+# Case rollout playground service will be quit forwarding, we keep retrying to maintain accessibility
 kubectl port-forward --address 0.0.0.0 svc/argocd-server -n argocd "$ARGOCD_PORT:443" &
-kubectl port-forward --address 0.0.0.0 svc/playground -n dev 8888:8888
+
+while true; do
+    if ! kubectl --context "k3d-$CLUSTER_NAME" port-forward \
+        --address 0.0.0.0 -n dev svc/playground 8888:8888; then
+        echo "Playground forward stopped; retrying..." >&2
+    fi
+    sleep 2
+done
