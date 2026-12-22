@@ -4,8 +4,8 @@
 
 ## Subject goal
 
-This part should create a local Kubernetes cluster with **K3d**, without
-Vagrant, install **Argo CD**, and automatically deploy an application from a
+This part creates a local Kubernetes cluster with **K3d**, without
+Vagrant, installs **Argo CD**, and automatically deploys an application from a
 public GitHub repository. The cluster must contain at least:
 
 - a namespace dedicated to Argo CD;
@@ -19,14 +19,9 @@ update the running application.
 
 ## Current state of this directory
 
-This page is a draft of the concepts and procedure. The [p3/](./) directory
-currently contains a Makefile and an empty Vagrantfile, but no installation
-script or K3d/Argo CD/application manifests yet. **The deployment commands
-below describe the checks and steps to implement; they do not replace those
-missing files.**
-
-The existing Makefile contains Vagrant targets copied from the other parts.
-They do not set up K3d or Argo CD. Do not treat `make up` as a P3 installation.
+The [Makefile](./Makefile) and scripts in `scripts/` install the required
+tools, create the K3d cluster, install Argo CD, and configure the application
+defined in `confs/application.yaml`.
 
 ## Key concepts
 
@@ -72,27 +67,19 @@ If everything went smoothly _(As we expected)_ you can then start the services u
 make up
 ```
 
-## Planned implementation steps
+`make up` creates or starts the K3d cluster, installs Argo CD, applies the
+Argo CD application configuration, and waits for the application Service and
+Deployment. The default cluster name is `iot` and Argo CD is exposed on port
+`8080`; override these with `CLUSTER_NAME` and `ARGOCD_PORT` when running
+`make`.
 
-1. **Install the tools.** Write the installation script required by the subject,
-   then verify Docker, K3d, and `kubectl`.
-2. **Create the K3d cluster.** Choose and document its name, nodes, and expose the service on the host VM 
-   using `kubectl port-forward` command to use it on the VM IP address.
-3. **Create the namespaces.** Use `argocd` for Argo CD and `dev` for the
-   application.
-4. **Install Argo CD.** Use the chosen manifests or installation procedure,
-   wait for its pods to become ready, and configure UI access if needed for the
-   demonstration.
-5. **Prepare the public GitHub repository.** You can find the repository by following 
-   [this link](https://github.com/Capcapu/IoT_pjaguin_csolari)
-   it contains the application's Kubernetes manifests.
-6. **Declare the Argo CD application.** Configureg with the public repository
-   URL and manifest path, it targets the `dev` namespace, and enable automatic
-   synchronization if that is the chosen mode.
-7. **Verify both versions.** Deploy `v1`, change the image reference in Git to
-   `v2`, push the change, then verify synchronization and the application
-   response.
-
+The cluster is created with two agent nodes. The setup creates the `argocd`
+and `dev` namespaces, installs Argo CD, and applies the `playground`
+Application. That Application tracks the public repository's `HEAD` at `.`,
+deploys to `dev`, and enables automated sync, pruning, and self-healing.
+The source repository is
+[Capcapu/IoT_pjaguin_csolari](https://github.com/Capcapu/IoT_pjaguin_csolari).
+Argo CD's initial admin password is printed by `make up`.
 
 ## Cluster verification commands
 
@@ -134,6 +121,11 @@ Argo CD is at `https://<vm-ip>:8080` (the default certificate is self-signed).
 With the subject's example application, the response should indicate `v1`,
 then `v2` after the Git change and Argo CD synchronization.
 
+The default certificate is self-signed. The setup's `make test` target checks
+this UI endpoint and requests the application at `http://localhost:8888`.
+The setup script forwards Argo CD, but does not create a port-forward for the
+application.
+
 ## Expected update cycle
 
 1. Change the image tag in the repository (`v1` to `v2`).
@@ -150,7 +142,7 @@ then `v2` after the Git change and Argo CD synchronization.
    parallel, watch the pods roll out:
 
    ```bash
-   kubectl get pods -n argocd -w
+   kubectl get pods -n dev -w
    ```
 
 4. Repeat the HTTP test and confirm that the response indicates `v2`.

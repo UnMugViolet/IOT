@@ -14,9 +14,6 @@ subject is divided into three parts:
 | **P2** | K3s + Traefik + Ingress | One server hosting three applications selected by HTTP host | [Open P2 guide](p2/README.md) |
 | **P3** | K3d + Docker + Argo CD | GitOps deployment and image updates from GitHub | [Open P3 guide](p3/README.md) |
 
-P1 and P2 are implemented in this checkout. P3 is documented as planned work,
-but its cluster setup and application manifests are not implemented yet.
-
 ## Architecture
 
 **⚠️ We tried creating 4 different VMS to do nested virtualization using VirtualBox, it does not work**
@@ -61,7 +58,8 @@ the subject:
 
 - [`p1/`](p1/) contains the two-node Vagrant/K3s cluster;
 - [`p2/`](p2/) contains the single-node application and Ingress setup;
-- [`p3/`](p3/) contains the P3 requirements and planned procedure.
+- [`p3/`](p3/) contains the K3d setup scripts, Argo CD application
+  configuration;
 
 ## Detailed guides
 
@@ -69,8 +67,8 @@ the subject:
   K3s verification, and troubleshooting.
 - [P2 — K3s and three applications](p2/README.md): deployments, Services,
   Traefik routing, host headers, and application verification.
-- [P3 — K3d and Argo CD](p3/README.md): K3d cluster, GitOps workflow,
-  namespaces, rollout to `v2`, and implementation checklist.
+- [P3 — K3d and Argo CD](p3/README.md): K3d cluster setup, Argo CD
+  configuration, GitOps workflow, namespaces, and image update to `v2`.
 
 ## Debian libvirt environment
 

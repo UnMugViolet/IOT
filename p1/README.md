@@ -43,7 +43,7 @@ The provider specified in `p1/Vagrantfile` is `libvirt`. Run the following
 commands in a host terminal from the `p1` directory.
 
 > **Resources:** adjust `MEMORY` and `CPUS` in `Vagrantfile` to match the host.
-> On limited 42 machines, 1 CPU and 512 MB per VM is a sensible starting
+> On limited 42 machines, 1 CPU and 1024 MB per VM is a sensible starting
 > point; personal machines may allocate more if available.
 
 ## Start the cluster
